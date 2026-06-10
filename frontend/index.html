@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Performance Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="cursor-glow" id="cursor-glow"></div>
+    <div class="space-bg">
+        <div class="grid-layer"></div>
+        <div class="scanline"></div>
+        <div class="particle-field" id="particle-field"></div>
+    </div>
+
+    <header class="hero" id="top">
+        <nav class="topbar">
+            <a class="brand" href="#top">
+                <span class="brand-mark"></span>
+                AlgoLab OS
+            </a>
+            <div class="nav-links">
+                <a href="#input-lab">Dataset</a>
+                <a href="#battle">Battle</a>
+                <a href="#visualizer">Visualizer</a>
+                <a href="#analytics">Analytics</a>
+            </div>
+        </nav>
+
+        <div class="hero-content reveal">
+            <p class="eyebrow">Python Flask + Vanilla JS Performance Lab</p>
+            <h1>Algorithm Performance Analyzer</h1>
+            <p class="hero-copy">
+                Benchmark Bubble Sort against Merge Sort on the exact same dataset, watch the algorithms move,
+                and inspect real execution timing beside theoretical complexity.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary pulse-cta" href="#input-lab">Launch Analyzer</a>
+                <a class="btn btn-ghost" href="#visualizer">View Live Sorting</a>
+            </div>
+            <div class="system-strip">
+                <span><b>API</b> 127.0.0.1:5000</span>
+                <span><b>Timer</b> time.perf_counter()</span>
+                <span><b>Mode</b> Same Dataset</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="lab-section input-zone" id="input-lab">
+            <div class="section-heading reveal">
+                <span class="section-kicker">01 / Dataset Console</span>
+                <h2>Feed the engine</h2>
+                <p>Enter comma-separated numbers or generate a controlled random dataset for the comparison run.</p>
+            </div>
+
+            <div class="terminal-panel glass-panel reveal tilt-card">
+                <div class="terminal-bar">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                    <span class="terminal-title">dataset://input-stream</span>
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="dataset-input">Dataset payload</label>
+                        <textarea id="dataset-input" placeholder="24, 15, 67, 88, 3, 45, 12, 90, 56, 8"></textarea>
+                        <span id="input-error" class="error-msg"></span>
+                    </div>
+
+                    <aside class="dataset-preview">
+                        <div class="preview-header">
+                            <span>Parsed Dataset</span>
+                            <strong id="dataset-count">0 nodes</strong>
+                        </div>
+                        <div class="chip-cloud" id="dataset-chips"></div>
+                    </aside>
+                </div>
+
+                <div class="control-deck">
+                    <div class="generator-controls">
+                        <label for="random-size">Random dataset size</label>
+                        <select id="random-size">
+                            <option value="15">15 / Visual demo</option>
+                            <option value="30">30 / Compact</option>
+                            <option value="50">50 / Balanced</option>
+                            <option value="100">100 / Stress</option>
+                            <option value="500">500 / Backend benchmark</option>
+                        </select>
+                        <button id="btn-generate" class="btn btn-terminal" type="button">Generate Random Dataset</button>
+                    </div>
+                    <button id="btn-compare" class="btn btn-primary btn-large" type="button">Compare Algorithms</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section battle-zone" id="battle">
+            <div class="section-heading reveal">
+                <span class="section-kicker">02 / Split-Screen Battle</span>
+                <h2>Bubble Sort vs Merge Sort</h2>
+                <p>Execution time, complexity signatures, and live performance meters update after every Flask run.</p>
+            </div>
+
+            <div id="results-section" class="results-section hidden">
+                <div id="loading-spinner" class="terminal-loader hidden">
+                    <div class="loader-orb"></div>
+                    <p id="loading-text">Initializing Python benchmark kernel...</p>
+                    <span>POST /api/compare</span>
+                </div>
+
+                <div id="results-content" class="results-content hidden">
+                    <div class="battle-grid">
+                        <article class="algo-card bubble-card reveal tilt-card">
+                            <div class="algo-card-top">
+                                <span class="algo-id">LEFT NODE</span>
+                                <h3>Bubble Sort</h3>
+                            </div>
+                            <div class="timer-readout" id="bubble-time">0.000000 ms</div>
+                            <div class="complexity-badges">
+                                <span>Best O(n)</span>
+                                <span>Avg O(n²)</span>
+                                <span>Worst O(n²)</span>
+                            </div>
+                            <div class="cpu-row">
+                                <span>CPU pressure</span>
+                                <strong id="bubble-cpu">--%</strong>
+                            </div>
+                            <div class="hud-progress"><span id="bubble-progress"></span></div>
+                            <div class="meter">
+                                <div class="meter-arc"></div>
+                                <div class="needle" id="bubble-needle"></div>
+                                <strong id="bubble-meter-label">Standby</strong>
+                            </div>
+                        </article>
+
+                        <div class="winner-card glass-panel reveal" id="winner-panel">
+                            <span class="badge" id="winner-badge">WINNER</span>
+                            <div class="winner-icon" id="winner-icon">✓</div>
+                            <h2 id="winner-title">Awaiting Benchmark</h2>
+                            <p class="winner-desc" id="winner-explanation">Run the analyzer to compare both algorithms on the same payload.</p>
+                            <p class="winner-recommendation" id="winner-recommendation">Recommendation will appear here.</p>
+                            <div class="delta-chip" id="performance-delta">Performance delta: --</div>
+                        </div>
+
+                        <article class="algo-card merge-card reveal tilt-card">
+                            <div class="algo-card-top">
+                                <span class="algo-id">RIGHT NODE</span>
+                                <h3>Merge Sort</h3>
+                            </div>
+                            <div class="timer-readout" id="merge-time">0.000000 ms</div>
+                            <div class="complexity-badges">
+                                <span>Best O(n log n)</span>
+                                <span>Avg O(n log n)</span>
+                                <span>Worst O(n log n)</span>
+                            </div>
+                            <div class="cpu-row">
+                                <span>CPU pressure</span>
+                                <strong id="merge-cpu">--%</strong>
+                            </div>
+                            <div class="hud-progress"><span id="merge-progress"></span></div>
+                            <div class="meter">
+                                <div class="meter-arc"></div>
+                                <div class="needle" id="merge-needle"></div>
+                                <strong id="merge-meter-label">Standby</strong>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section visualizer-zone" id="visualizer">
+            <div class="section-heading reveal">
+                <span class="section-kicker">03 / Sorting Visualizer</span>
+                <h2>Watch the data rearrange</h2>
+                <p>Both visualizers animate from the same dataset with comparisons, swaps, overwrites, and sorted states.</p>
+            </div>
+
+            <div class="visualizer-shell glass-panel reveal">
+                <div class="visualizer-controls">
+                    <button id="btn-visualize" class="btn btn-primary" type="button">Start Visualization</button>
+                    <button id="btn-pause" class="btn btn-ghost" type="button" disabled>Pause</button>
+                    <button id="btn-reset" class="btn btn-danger" type="button">Reset</button>
+                    <div class="speed-control">
+                        <label for="speed-slider">Delay <span id="speed-val">100</span>ms</label>
+                        <input type="range" id="speed-slider" min="10" max="600" value="100">
+                    </div>
+                </div>
+
+                <div class="visualizer-container">
+                    <article class="visualizer-col bubble-viz">
+                        <div class="viz-title">
+                            <h3>Bubble Sort Stream</h3>
+                            <span>swap-heavy</span>
+                        </div>
+                        <div class="visualizer-stats">
+                            <span>Comparisons <strong id="bubble-comps">0</strong></span>
+                            <span>Swaps <strong id="bubble-swaps">0</strong></span>
+                        </div>
+                        <div id="bubble-bars" class="bars-container"></div>
+                    </article>
+
+                    <article class="visualizer-col merge-viz">
+                        <div class="viz-title">
+                            <h3>Merge Sort Stream</h3>
+                            <span>divide-conquer</span>
+                        </div>
+                        <div class="visualizer-stats">
+                            <span>Comparisons <strong id="merge-comps">0</strong></span>
+                            <span>Accesses <strong id="merge-access">0</strong></span>
+                        </div>
+                        <div id="merge-bars" class="bars-container"></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="lab-section analytics-zone" id="analytics">
+            <div class="section-heading reveal">
+                <span class="section-kicker">04 / Analytics Core</span>
+                <h2>Performance telemetry</h2>
+                <p>Chart.js renders the timing comparison and performance scaling experiments with neon dashboard styling.</p>
+            </div>
+
+            <div class="analytics-grid">
+                <article class="chart-card glass-panel reveal tilt-card">
+                    <div class="chart-header">
+                        <div>
+                            <span>Current Run</span>
+                            <h3>Execution Speed</h3>
+                        </div>
+                        <strong id="chart-status">Live</strong>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card glass-panel reveal tilt-card">
+                    <div class="chart-header">
+                        <div>
+                            <span>Scale Test</span>
+                            <h3>Complexity Growth</h3>
+                        </div>
+                        <button id="btn-run-scaling" class="btn btn-terminal btn-sm" type="button">Run Scaling Test</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="scaling-loading" class="spinner-small hidden"></div>
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="lab-section knowledge-zone">
+            <div class="knowledge-grid">
+                <article class="glass-panel report-card reveal">
+                    <span class="section-kicker">Export</span>
+                    <h2>Download analysis report</h2>
+                    <p>Generate a text report with dataset size, actual execution timings, Big-O summaries, and recommendation.</p>
+                    <button id="btn-download" class="btn btn-primary" type="button">Download Report</button>
+                </article>
+
+                <article class="glass-panel educational-section reveal">
+                    <span class="section-kicker">Complexity Briefing</span>
+                    <h2>Algorithm notes</h2>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">Bubble Sort Details</h3>
+                            <div class="accordion-content">
+                                <p>Bubble Sort compares adjacent elements and swaps them until the array is ordered. Its optimized version can stop early when no swaps occur.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">Merge Sort Details</h3>
+                            <div class="accordion-content">
+                                <p>Merge Sort recursively divides the data and merges sorted halves, producing stable O(n log n) behavior across best, average, and worst cases.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">Why Bubble Sort can win on tiny input</h3>
+                            <div class="accordion-content">
+                                <p>Very small or nearly sorted datasets can sometimes favor simple loops because recursive calls and temporary arrays add overhead to Merge Sort.</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Algorithm Performance Analyzer</span>
+        <span>Bubble Sort vs Merge Sort</span>
+        <span>Flask Benchmark Lab</span>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
